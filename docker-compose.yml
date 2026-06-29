@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: wordmemoo-postgres
+    environment:
+      POSTGRES_DB: wordmemoo
+      POSTGRES_USER: wordmemoo
+      POSTGRES_PASSWORD: wordmemoo
+    ports:
+      - "5432:5432"
+    volumes:
+      - wordmemoo-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wordmemoo -d wordmemoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    image: migrate/migrate:v4.18.3
+    profiles:
+      - tools
+    volumes:
+      - ./db/migrations:/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  wordmemoo-postgres-data:
